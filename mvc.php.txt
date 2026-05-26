@@ -1,0 +1,67 @@
+<?php
+
+if ($argc < 3) {
+    echo "Uso: php mvc.php create NombreProyecto\n";
+    exit;
+}
+
+$command = $argv[1];
+$project = $argv[2];
+
+if ($command == "create") {
+
+    mkdir($project);
+
+    mkdir("$project/Config");
+    mkdir("$project/Controller");
+    mkdir("$project/Model");
+    mkdir("$project/View");
+    mkdir("$project/Core");
+    mkdir("$project/Entities");
+    mkdir("$project/Public");
+    mkdir("$project/BD");
+
+    file_put_contents(
+        "$project/public/index.php",
+        "<?php echo '
+        <?php
+                require_once "config/config.php";
+                session_start();
+                
+                $url = (isset($_GET['url']) && $_GET['url'] != '') ? strtolower($_GET['url']) : 'index';
+                $accion = (isset($_GET['accion']) && $_GET['accion'] != '') ? strtolower($_GET['accion']) : 'inicio';
+                $id = (isset($_GET['id']) && $_GET['id'] != '') ? $_GET['id'] : null;
+                
+                $ruta = "controller/".$url."Controller.php";
+                
+                if(file_exists($ruta)){
+                
+                    require_once $ruta;
+                
+                    $controlador = ucfirst($url)."Controller";
+                    $controller = new $controlador();
+                
+                    if(method_exists($controller, $accion)){
+                
+                        if($id){
+                            $controller->$accion($id);
+                        }else{
+                            $controller->$accion();
+                        }
+                
+                    }else{
+                        $error = "Accion no encontrado";
+                        require_once "view/404.php";
+                    }
+                
+                }else{
+                
+                    $error = "Controlador no encontrado";
+                    require_once "view/404.php";
+                
+                }
+        '; ?>"
+    );
+
+    echo "Proyecto MVC creado correctamente\n";
+}
